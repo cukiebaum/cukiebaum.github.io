@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cukiebaum · Acompanhar pedido</title>
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poiret+One&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde:#1E3A2B; --creme:#F7EFE3; --papel:#FFFCF7; --vinho:#6B1F2A; --ouro:#C9A45C; --ouro-esc:#9C7A3A;
+    --ink:#3B2418; --muted:#7F6A5B; --line:#E6D8C3; --tint:#EAF0EA;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--creme);color:var(--ink);font:16px/1.5 Montserrat,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:520px;margin:0 auto;padding:6px 18px 60px}
+  h1,h2,.disp,.num{font-family:"Poiret One","Avenir Next","Century Gothic",sans-serif;font-weight:400}
+
+  header{background:radial-gradient(ellipse at 50% 35%,#2C5440 0%,var(--verde) 62%);color:var(--creme);padding:110px 22px 64px;text-align:center;position:relative;overflow:hidden}
+  header .selo{position:absolute;left:16px;top:12px;z-index:2;animation:flutua 5s ease-in-out infinite}
+  header .selo img{width:76px;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+  @keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  header h1{font-size:36px;line-height:1.12;margin:0;letter-spacing:4px;text-transform:uppercase;position:relative;z-index:1;text-shadow:0 2px 18px rgba(201,164,92,.35)}
+  header h1 .l2{display:block;color:var(--ouro);font-size:.8em;letter-spacing:6px}
+  .neve span{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:cai linear infinite}
+  @keyframes cai{to{transform:translateY(320px)}}
+  @keyframes brilha{0%,100%{opacity:.25}50%{opacity:1}}
+  header .enfeite{position:absolute;pointer-events:none}
+  header .brilha{animation:brilha 2.6s ease-in-out infinite}
+  header .bola{position:absolute;top:0;transform-origin:50% 0;animation:balanca 3.6s ease-in-out infinite;pointer-events:none}
+  @keyframes balanca{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  header .chao{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:30px;display:block}
+  @media (prefers-reduced-motion:reduce){.neve{display:none}header .brilha,header .bola,header .selo,.passo.atual .bol{animation:none}}
+
+  .card{background:var(--papel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+  .intro{color:var(--muted);font-size:14px;margin:18px 2px 0;text-align:center}
+  label{display:block;font-size:11.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+  label:first-child{margin-top:0}
+  input{width:100%;font:inherit;font-size:18px;letter-spacing:1px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  input:focus{outline:2px solid var(--ouro);outline-offset:1px}
+  .dica{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+  .btn{display:block;width:100%;background:var(--verde);color:var(--creme);border:0;border-radius:999px;padding:14px 22px;font:600 15px/1.2 Montserrat,sans-serif;letter-spacing:.4px;cursor:pointer;min-height:50px;margin-top:18px;text-align:center;text-decoration:none}
+  .btn:disabled{opacity:.6;cursor:default}
+  .btn.sec{background:transparent;color:var(--verde);border:1.5px solid var(--verde)}
+  .erro{background:#F5E2E2;color:var(--vinho);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px}
+  .hide{display:none!important}
+
+  /* Resultado */
+  .topo{text-align:center;margin-top:22px}
+  .oi{font-size:12px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--ouro-esc)}
+  .num{font-size:22px;color:var(--muted);margin-top:2px}
+  .status{font-family:"Poiret One",sans-serif;font-size:38px;line-height:1.1;color:var(--verde);margin:10px 0 6px}
+  .status.cancel{color:var(--vinho)}
+  .desc{color:var(--muted);font-size:15px;margin:0 auto;max-width:360px}
+
+  .linha{list-style:none;margin:0;padding:4px 0 0}
+  .passo{position:relative;display:flex;gap:14px;align-items:flex-start;padding:0 0 22px}
+  .passo:last-child{padding-bottom:0}
+  .passo::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+  .passo:last-child::before{display:none}
+  .passo.feito::before{background:var(--verde)}
+  .bol{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--papel);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;position:relative;z-index:1}
+  .passo.feito .bol{background:var(--verde);border-color:var(--verde)}
+  .passo.atual .bol{background:var(--ouro);border-color:var(--ouro);box-shadow:0 0 0 0 rgba(201,164,92,.55);animation:pulsa 2s infinite}
+  @keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(201,164,92,.55)}70%{box-shadow:0 0 0 12px rgba(201,164,92,0)}100%{box-shadow:0 0 0 0 rgba(201,164,92,0)}}
+  .passo .tx{padding-top:3px}
+  .passo .tt{font-weight:600;font-size:15px;color:var(--muted)}
+  .passo.feito .tt,.passo.atual .tt{color:var(--ink)}
+  .passo.atual .tt{color:var(--verde)}
+  .passo .st{font-size:13px;color:var(--muted)}
+
+  .rot{font-size:11.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+  .info p{margin:0}
+  .info .val{font-size:16px;font-weight:600;color:var(--verde)}
+  .info + .info{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+  .itens{margin:2px 0 0;padding-left:18px}
+  .itens li{margin:2px 0}
+  .voltar{background:none;border:0;color:var(--verde);font:600 14px Montserrat,sans-serif;cursor:pointer;padding:16px 0 0;display:block;margin:0 auto}
+  .demo{background:#fff3cf;color:#5c4400;font-size:13px;padding:8px 12px;text-align:center}
+</style>
+</head>
+<body>
+<div id="demo" class="demo hide">Prévia: o número 3 com o final 4321 mostra um pedido de exemplo.</div>
+<header>
+  <div class="neve" id="neve" aria-hidden="true"></div>
+  <svg class="bola" aria-hidden="true" style="left:68%;animation-delay:-0.6s" width="18" height="32" viewBox="0 0 18 32"><path d="M9 0 V10" stroke="#C9A45C" stroke-width="1.2"/><rect x="4" y="10" width="10" height="7" rx="1.5" fill="#C9A45C"/><circle cx="9" cy="23" r="7" fill="#F7EFE3" stroke="#C9A45C" stroke-width="1.2"/><path d="M3.4 21 Q9 28 14.6 21" stroke="#C9A45C" stroke-width="1.2" fill="none"/></svg>
+  <svg class="bola" aria-hidden="true" style="left:79%;animation-delay:-1.7s" width="22" height="44" viewBox="0 0 22 44"><path d="M11 0 V18" stroke="#C9A45C" stroke-width="1.2"/><rect x="6" y="18" width="10" height="7" rx="1.5" fill="#C9A45C"/><circle cx="11" cy="33" r="9" fill="#6B1F2A" stroke="#C9A45C" stroke-width="1.2"/><path d="M3.8 31 Q11 38 18.2 31" stroke="#C9A45C" stroke-width="1.2" fill="none"/></svg>
+  <svg class="bola" aria-hidden="true" style="left:90%;animation-delay:-2.6s" width="26" height="70" viewBox="0 0 26 70"><path d="M13 0 V40" stroke="#C9A45C" stroke-width="1.2"/><rect x="8" y="40" width="10" height="7" rx="1.5" fill="#C9A45C"/><circle cx="13" cy="57" r="11" fill="#C9A45C" stroke="#9C7A3A" stroke-width="1.2"/><path d="M4.2 55 Q13 62 21.8 55" stroke="#9C7A3A" stroke-width="1.2" fill="none"/></svg>
+  <svg class="enfeite" aria-hidden="true" style="right:14px;bottom:14px" width="60" height="85" viewBox="0 0 120 170" fill="none" stroke="#C9A45C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M60 22 L24 70 H42 L14 110 H36 L6 150 H114 L84 110 H106 L78 70 H96 Z"/><path d="M52 150 V166 H68 V150"/><path d="M38 96 Q60 106 82 92 M28 132 Q60 144 94 128"/><circle cx="46" cy="84" r="4" fill="#6B1F2A" stroke="none"/><circle cx="74" cy="118" r="4" fill="#6B1F2A" stroke="none"/><circle cx="52" cy="128" r="3.5" fill="#F7EFE3" stroke="none"/><circle cx="70" cy="80" r="3" fill="#F7EFE3" stroke="none"/></svg>
+  <svg class="enfeite brilha" aria-hidden="true" style="right:37px;bottom:86px" width="16" height="16" viewBox="0 0 26 26" fill="#C9A45C"><path d="M13 0 L16 10 L26 13 L16 16 L13 26 L10 16 L0 13 L10 10 Z"/></svg>
+  <svg class="enfeite" aria-hidden="true" style="left:16px;bottom:16px" width="44" height="44" viewBox="0 0 120 120" fill="none" stroke="#C9A45C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="48" width="92" height="66" fill="#6B1F2A"/><rect x="8" y="34" width="104" height="16" fill="#6B1F2A"/><path d="M60 34 V114"/><path d="M60 34 C44 10 22 18 34 30 C40 36 52 34 60 34 C68 34 80 36 86 30 C98 18 76 10 60 34"/></svg>
+  <svg class="enfeite brilha" aria-hidden="true" style="left:44%;top:26px;animation-delay:-1.2s" width="12" height="12" viewBox="0 0 26 26" fill="#C9A45C"><path d="M13 0 L15.5 10.5 L26 13 L15.5 15.5 L13 26 L10.5 15.5 L0 13 L10.5 10.5 Z"/></svg>
+  <svg class="enfeite brilha" aria-hidden="true" style="right:36%;top:34px;animation-delay:-0.4s" width="9" height="9" viewBox="0 0 26 26" fill="#C9A45C"><path d="M13 0 L15.5 10.5 L26 13 L15.5 15.5 L13 26 L10.5 15.5 L0 13 L10.5 10.5 Z"/></svg>
+  <svg class="enfeite brilha" aria-hidden="true" style="left:12%;bottom:84px;animation-delay:-2s" width="10" height="10" viewBox="0 0 26 26" fill="#C9A45C"><path d="M13 0 L15.5 10.5 L26 13 L15.5 15.5 L13 26 L10.5 15.5 L0 13 L10.5 10.5 Z"/></svg>
+  <svg class="chao" aria-hidden="true" viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M0 18 C40 6 80 6 120 14 S200 26 250 14 S340 2 400 16 V30 H0 Z" fill="#F7EFE3"/></svg>
+  <div class="selo"><img src="logo.svg" alt="Cukiebaum"></div>
+  <h1>Acompanhe <span class="l2">seu pedido</span></h1>
+</header>
+
+<div class="wrap">
+  <!-- Busca -->
+  <section id="telaBusca">
+    <p class="intro">Coloque o número do pedido e os 4 últimos números do WhatsApp que você usou ao pedir.</p>
+    <form class="card" id="form" autocomplete="off" novalidate>
+      <label for="numero">Número do pedido</label>
+      <input id="numero" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Ex.: 12">
+      <p class="dica">Aparece na tela depois do pedido e na nossa mensagem do WhatsApp (Pedido Nº …).</p>
+      <label for="digitos">4 últimos números do seu WhatsApp</label>
+      <input id="digitos" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Ex.: 4321">
+      <button class="btn" id="ver" type="submit">Ver meu pedido</button>
+      <div class="erro hide" id="erro" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- Resultado -->
+  <section id="telaPedido" class="hide" aria-live="polite">
+    <div class="topo">
+      <div class="oi" id="oi"></div>
+      <div class="num" id="num"></div>
+      <h2 class="status" id="status"></h2>
+      <p class="desc" id="desc"></p>
+    </div>
+    <div class="card" id="cardLinha"><ol class="linha" id="linha"></ol></div>
+    <div class="card">
+      <div class="info"><p class="rot" id="rotQuando">Quando</p><p class="val" id="quando"></p><p class="st" id="modo"></p></div>
+      <div class="info"><p class="rot">Seu pedido</p><ul class="itens" id="itens"></ul></div>
+    </div>
+    <a class="btn" id="whats" target="_blank" rel="noopener">Falar com a gente no WhatsApp</a>
+    <button class="btn sec" id="atualizar" type="button">Atualizar</button>
+    <button class="voltar" id="outro" type="button">Ver outro pedido</button>
+  </section>
+</div>
+
+<script>
+(function(){
+  var API_URL = "https://script.google.com/macros/s/AKfycbyi7ZzyNkb9ta2o4jYhthAvGoiOfnuFg1vUWPLvJcA2Ty_2hPY39jcsV3a_5CoVP88r/exec";
+  var $=function(id){ return document.getElementById(id); };
+  function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  var ultimo=null;
+
+  // Etapas que a cliente vê (o status vem da planilha)
+  function etapas(tipo){
+    if(tipo==='entrega') return [
+      ['recebido','Pedido recebido'],['pago','Pagamento confirmado'],['producao','Em produção'],
+      ['pronto','Pronto'],['saiu','Saiu para entrega'],['entregue','Entregue']];
+    return [['recebido','Pedido recebido'],['pago','Pagamento confirmado'],['producao','Em produção'],
+      ['pronto', tipo==='uber' ? 'Pronto para o Uber Moto' : 'Pronto para retirar'],['entregue','Retirado']];
+  }
+  function textos(r){
+    var e=r.etapa, t=r.tipo;
+    if(e==='aguardando') return ['Aguardando pagamento', r.pagamento==='cartao'
+      ? 'Assim que o pagamento no cartão for feito, seu pedido é confirmado.'
+      : 'Assim que identificarmos o seu Pix, seu pedido é confirmado.'];
+    if(e==='pago') return ['Pagamento confirmado ✓','Seu pedido está na fila de produção.'];
+    if(e==='producao') return ['Em produção 🍪','Seus cookies estão sendo preparados com carinho.'];
+    if(e==='pronto'){
+      if(t==='entrega') return ['Pronto!','Seu pedido está pronto e logo sai para entrega.'];
+      if(t==='uber') return ['Pronto para o Uber Moto!','Pode pedir o Uber Moto no dia e horário combinados.'];
+      return ['Pronto para retirar!','Pode vir buscar no dia e horário combinados.'];
+    }
+    if(e==='saiu') return t==='entrega' ? ['Saiu para entrega 🛵','Seu pedido está a caminho!'] : ['Pronto para retirar!','Pode vir buscar no dia e horário combinados.'];
+    if(e==='entregue') return [t==='entrega' ? 'Entregue 🎄' : 'Retirado 🎄','Esperamos que você ame. Feliz Natal!'];
+    if(e==='cancelado') return ['Pedido cancelado','Se tiver alguma dúvida, fale com a gente no WhatsApp.'];
+    return ['Pedido recebido',''];
+  }
+  function posicao(r){
+    var e=r.etapa;
+    if(e==='saiu' && r.tipo!=='entrega') e='pronto';
+    var ordem=etapas(r.tipo).map(function(x){ return x[0]; });
+    if(e==='aguardando') return 0;
+    var i=ordem.indexOf(e); return i<0 ? 0 : i;
+  }
+
+  function mostrar(r){
+    ultimo=r;
+    $('oi').textContent = r.nome ? 'Oi, '+r.nome+'!' : '';
+    $('num').textContent = 'Pedido Nº '+r.id;
+    var tx=textos(r);
+    $('status').textContent=tx[0]; $('status').classList.toggle('cancel', r.etapa==='cancelado');
+    $('desc').textContent=tx[1];
+    var lh=$('linha'); lh.textContent='';
+    var pos=posicao(r), fim=r.etapa==='entregue', lista=etapas(r.tipo);
+    $('cardLinha').classList.toggle('hide', r.etapa==='cancelado');
+    lista.forEach(function(x,i){
+      var feito = fim || i<pos, atual = !fim && i===pos;
+      var li=el('li','passo'+(feito?' feito':'')+(atual?' atual':''));
+      li.appendChild(el('span','bol', feito ? '✓' : ''));
+      var t=el('div','tx'); t.appendChild(el('div','tt', x[0]==='recebido' && r.etapa==='aguardando' ? 'Pedido recebido' : x[1]));
+      if(atual && r.etapa==='aguardando') t.appendChild(el('div','st','Aguardando o pagamento'));
+      li.appendChild(t); lh.appendChild(li);
+    });
+    $('rotQuando').textContent = r.tipo==='entrega' ? 'Entrega' : (r.tipo==='uber' ? 'Uber Moto (você pede)' : 'Retirada');
+    $('quando').textContent = r.quando || 'a combinar';
+    $('modo').textContent = r.tipo==='entrega' ? 'Entrega em '+(r.cidade||'São Paulo')
+      : (r.tipo==='uber' ? 'O endereço para o Uber Moto buscar vai pelo WhatsApp.' : 'O endereço para retirar vai pelo WhatsApp.');
+    var it=$('itens'); it.textContent='';
+    (r.itens||[]).forEach(function(s){ it.appendChild(el('li','',s)); });
+    var w=$('whats');
+    if(r.whatsLoja){ w.href='https://wa.me/'+r.whatsLoja+'?text='+encodeURIComponent('Oi! Sobre o meu pedido Nº '+r.id+' 🍪'); w.classList.remove('hide'); }
+    else w.classList.add('hide');
+    $('telaBusca').classList.add('hide'); $('telaPedido').classList.remove('hide');
+    window.scrollTo(0,0);
+  }
+
+  function erro(msg){ var e=$('erro'); e.textContent=msg||''; e.classList.toggle('hide', !msg); }
+
+  function buscar(n,d,botao){
+    erro('');
+    n=String(n||'').replace(/\D/g,''); d=String(d||'').replace(/\D/g,'');
+    if(!n){ erro('Digite o número do pedido.'); return; }
+    if(d.length!==4){ erro('Digite os 4 últimos números do seu WhatsApp.'); return; }
+    var txt=botao.textContent; botao.disabled=true; botao.textContent='Procurando…';
+    var pronto=function(){ botao.disabled=false; botao.textContent=txt; };
+    if(!API_URL){   // prévia
+      setTimeout(function(){
+        pronto();
+        if(n==='3' && d==='4321') mostrar({ok:true,id:'3',nome:'Victoria',etapa:(location.hash.slice(1)||'producao'),tipo:'entrega',cidade:'São Paulo',
+          quando:'sáb 26/12 · 10h às 13h',itens:['Duo Natalino (Bueníssimo e Velvet Rouge)'],pagamento:'pix',whatsLoja:'5511996681911'});
+        else erro('Não achamos esse pedido. Confira o número do pedido e os 4 últimos números do WhatsApp que você usou ao pedir.');
+      }, 500);
+      return;
+    }
+    fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'acompanharPedido',args:[n,d]})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        pronto();
+        if(!j || !j.ok){ erro('Não conseguimos consultar agora. Tente de novo em instantes.'); return; }
+        if(!j.r || !j.r.ok){ erro((j.r && j.r.msg) || 'Não achamos esse pedido.'); $('telaBusca').classList.remove('hide'); $('telaPedido').classList.add('hide'); return; }
+        j.r._d=d; mostrar(j.r);
+      })
+      .catch(function(){ pronto(); erro('Não conseguimos consultar agora. Confira sua internet e tente de novo.'); });
+  }
+
+  $('form').addEventListener('submit',function(ev){ ev.preventDefault(); buscar($('numero').value,$('digitos').value,$('ver')); });
+  $('atualizar').onclick=function(){ if(ultimo) buscar(ultimo.id, ultimo._d || $('digitos').value, $('atualizar')); };
+  $('outro').onclick=function(){ $('telaPedido').classList.add('hide'); $('telaBusca').classList.remove('hide'); $('numero').value=''; $('digitos').value=''; erro(''); $('numero').focus(); };
+  ['numero','digitos'].forEach(function(id){ $(id).addEventListener('input',function(){ this.value=this.value.replace(/\D/g,''); }); });
+
+  // ?n=12 no link (vem na mensagem do WhatsApp): já preenche o número
+  var q=new URLSearchParams(location.search), nq=(q.get('n')||'').replace(/\D/g,'');
+  if(nq){ $('numero').value=nq; $('digitos').focus(); }
+  if(!API_URL) $('demo').classList.remove('hide');
+
+  // Neve
+  (function(){
+    var n=$('neve'); if(!n) return;
+    for(var i=0;i<22;i++){
+      var f=el('span'), t=3+Math.round(Math.random()*4);
+      f.style.left=Math.round(Math.random()*100)+'%'; f.style.width=f.style.height=t+'px';
+      f.style.opacity=(0.35+Math.random()*0.35).toFixed(2);
+      f.style.animationDuration=(7+Math.random()*7).toFixed(1)+'s'; f.style.animationDelay=(-Math.random()*14).toFixed(1)+'s';
+      n.appendChild(f);
+    }
+  })();
+})();
+</script>
+</body>
+</html>
